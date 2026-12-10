@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>ASK</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#E6ECF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#070D22" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="ASK">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#E6ECF8;color:#4A5766;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .25s}
+iframe.on{opacity:1}
+#w{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:24px}
+#w img{width:64px;height:64px}
+@media(prefers-color-scheme:dark){html,body{background:#070D22;color:#AAB9DA}}
+@media(prefers-reduced-motion:reduce){iframe{transition:none}}
+</style>
+</head>
+<body>
+<div id="w"><img src="icon.svg" alt="ASK"><span id="t">Завантаження</span></div>
+<noscript>Увімкніть JavaScript, щоб відкрити кабінет.</noscript>
+<script>
+(function () {
+  var APP = 'https://script.google.com/macros/s/AKfycbzRugrUlWxz4EmJouxR2eA7vt0gQBrEVUOibi6B_Jj0zdLIVKaacV2ZO5L1surIIv0N/exec';
+  var KEYS = ['kk_dev', 'kk_tok', 'kk_ui'], text = document.getElementById('t');
+  // Сторінку не можна відкрити всередині чужого сайту.
+  if (window.top !== window.self) { text.textContent = 'Відкрийте кабінет за прямим посиланням.'; return; }
+  var k = new URLSearchParams(location.search).get('k') || '';
+  var f = document.createElement('iframe');
+  f.title = 'ASK'; f.allow = 'clipboard-write; fullscreen';
+  f.src = APP + '?w=1' + (/^[a-z]{2,20}$/.test(k) ? '&k=' + k : '');
+  f.addEventListener('load', function () { f.classList.add('on'); try { f.contentWindow.focus(); } catch (e) {} });
+  document.body.appendChild(f);
+  // Вхід і налаштування зберігає ця сторінка: вбудовану сторінку деякі браузери забувають.
+  function inside(w) { for (var i = 0; w && i < 6; i++) { if (w === f.contentWindow) return true; if (w === w.parent) return false; w = w.parent; } return false; }
+  function get(n) { try { return localStorage.getItem('ask_' + n); } catch (e) { return null; } }
+  addEventListener('message', function (e) {
+    var m = e.data;
+    if (!m || typeof m !== 'object' || !/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin) || !inside(e.source)) return;
+    if (m.ask === 'get') { var v = {}; KEYS.forEach(function (n) { v[n] = get(n); }); e.source.postMessage({ ask: 'data', v: v }, e.origin); }
+    if (m.ask === 'set' && KEYS.indexOf(m.k) >= 0 && typeof m.v === 'string' && m.v.length < 5000) { try { localStorage.setItem('ask_' + m.k, m.v); } catch (err) {} }
+  });
+})();
+</script>
+</body>
+</html>
